@@ -795,7 +795,10 @@ fn main() {
 
     #[cfg(all(unix, not(target_os = "macos")))]
     {
-        std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
+        // Respect a user value so WEBKIT_DISABLE_DMABUF_RENDERER=0 can turn GPU buffer sharing back on.
+        if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
+            std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
+        }
         choose_linux_rendering();
         if boot_guard::compat_mode_active() {
             std::env::set_var("WEBKIT_DISABLE_COMPOSITING_MODE", "1");
