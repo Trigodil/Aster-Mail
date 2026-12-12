@@ -44,7 +44,6 @@ import { should_auto_save_contacts } from "@/services/contacts_auto_save_gate";
 import { log_contact_activity } from "@/services/api/contact_history";
 import { get_or_create_thread_token } from "@/services/thread_service";
 import {
-  classify_recipients,
   is_internal_recipient,
   RecipientLookupError,
 } from "@/services/recipient_classification";
@@ -91,7 +90,11 @@ import {
   type FailedSendData,
   type SendActionContext,
 } from "@/components/compose/compose_send_actions";
-import { ensure_external_key_trust } from "@/services/key_trust_consent";
+import {
+  ensure_external_key_trust,
+  settle_recipient_routes,
+} from "@/services/key_trust_consent";
+import { carries_files } from "@/services/outgoing_files";
 import { save_failed_send_as_draft } from "@/components/compose/compose_failed_send_draft";
 import { attachments_to_draft_data } from "@/components/compose/compose_draft_helpers";
 import { sanitize_header_value } from "@/services/pgp_protected_mime";
@@ -815,7 +818,11 @@ export function use_compose_send({
         return;
       }
 
-      await classify_recipients(all_recipients, { require_resolved: true });
+      if (!(await settle_recipient_routes(all_recipients))) {
+        void keep_unsent_message();
+
+        return;
+      }
 
       const has_external = all_recipients.some(
         (r) => !is_internal_recipient(r),
@@ -873,6 +880,7 @@ export function use_compose_send({
         const mixed_consent = await ensure_post_quantum_consent(
           internal_recipients,
           email_data.sender_email || user?.email,
+          { has_attachments: carries_files(email_data) },
         );
 
         if (!mixed_consent.proceed) {
@@ -946,6 +954,7 @@ export function use_compose_send({
       const consent = await ensure_post_quantum_consent(
         all_recipients,
         email_data.sender_email || user?.email,
+        { has_attachments: carries_files(email_data) },
       );
 
       if (!consent.proceed) {

@@ -2172,10 +2172,19 @@ export const pl = {
     key_trust_missing_unreadable_detail:
       "{{email}}: zapisanego klucza nie można odczytać.",
     key_trust_missing_confirm: "Wyślij bez szyfrowania",
+    key_trust_external_title: "Wysłać bez szyfrowania end-to-end?",
+    key_trust_external_message:
+      "Na tym urządzeniu jest zapis szyfrowania end-to-end dla {{recipients}}, ale serwer zgłasza teraz adres spoza Aster. Jeśli kontynuujesz, ta wiadomość zostanie wysłana bez szyfrowania end-to-end, a serwer będzie mógł ją odczytać. Przed wysłaniem potwierdź to z odbiorcą innym kanałem.",
     key_trust_account_key_detail:
       "{{email}} klucz konta: wcześniej {{prior}}, teraz {{current}}.",
     key_trust_identity_key_detail:
       "{{email}} klucz tożsamości: wcześniej {{prior}}, teraz {{current}}.",
+    key_trust_unconfirmed_title: "Klucz szyfrowania niepotwierdzony",
+    key_trust_unconfirmed_message:
+      "To urządzenie nie potwierdziło klucza szyfrowania dla {{recipients}}. Zanim przejdziesz dalej, porównaj odcisk klucza z tą osobą w inny sposób.",
+    key_trust_unconfirmed_detail:
+      "Bieżący odcisk klucza dla {{email}}: {{current}}.",
+    key_trust_unconfirmed_confirm: "Zaufaj kluczowi",
     post_quantum_downgrade_title:
       "Wysłać bez oczekiwanych kluczy postkwantowych?",
     post_quantum_downgrade_message:
@@ -12123,6 +12132,8 @@ export const pl = {
       "Hasło wiadomości jest zbyt słabe, więc wiadomość nie została wysłana. Użyj co najmniej 12 znaków, w tym cyfry, symbolu lub wielkich i małych liter.",
     recipient_key_untrusted:
       "Klucz szyfrowania odbiorcy zmienił się, więc wiadomość nie została wysłana. Aby ją wysłać, potwierdź zmianę z tą osobą w inny sposób, a następnie wybierz Zaufaj nowemu kluczowi.",
+    recipient_key_unconfirmed:
+      "To urządzenie nie potwierdziło klucza szyfrowania odbiorcy, więc wiadomość nie została wysłana. Aby ją wysłać, spróbuj ponownie, porównaj odcisk klucza z tą osobą w inny sposób, a następnie wybierz Zaufaj kluczowi.",
     recipient_handshake_weaker:
       "Klucze szyfrowania odbiorcy zapewniają teraz słabszą ochronę niż wcześniej, więc wiadomość nie została wysłana. Poproś tę osobę o otwarcie Aster lub aktualizację aplikacji, a następnie spróbuj ponownie.",
     sent_copy_keys_missing:
@@ -12744,6 +12755,8 @@ export const pl = {
     access_unavailable: "Ta wspólna skrzynka nie jest już dostępna",
     member_key_untrusted:
       "Klucz szyfrowania członka zmienił się lub nie można go było sprawdzić, więc jego dostęp nie został zaktualizowany. Aby kontynuować, potwierdź nowy klucz z tą osobą w inny sposób, wybierz Zaufaj nowemu kluczowi w rozmowie z nią i spróbuj ponownie.",
+    member_key_unconfirmed:
+      "To urządzenie nie potwierdziło klucza szyfrowania członka, więc jego dostęp nie został zaktualizowany. Aby kontynuować, spróbuj ponownie, porównaj odcisk klucza z tą osobą w inny sposób, a następnie wybierz Zaufaj kluczowi.",
     unknown_member_access:
       "Osoba, która nie jest aktywnym członkiem Twojego planu rodzinnego, ma dostęp do tej skrzynki, więc jej klucze nie zostały odnowione. Skontaktuj się z pomocą techniczną Aster.",
   },

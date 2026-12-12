@@ -2122,10 +2122,19 @@ export const tr = {
     key_trust_missing_unreadable_detail:
       "{{email}}: kayıtlı anahtar okunamıyor.",
     key_trust_missing_confirm: "Şifreleme olmadan gönder",
+    key_trust_external_title: "Uçtan uca şifreleme olmadan gönderilsin mi?",
+    key_trust_external_message:
+      "Bu cihazda {{recipients}} için bir uçtan uca şifreleme kaydı var, ancak sunucu artık adresin Aster dışında olduğunu bildiriyor. Devam ederseniz bu ileti uçtan uca şifreleme olmadan gönderilir ve sunucu iletiyi okuyabilir. Göndermeden önce alıcıyla başka bir kanaldan doğrulayın.",
     key_trust_account_key_detail:
       "{{email}} hesap anahtarı: önceden {{prior}}, şimdi {{current}}.",
     key_trust_identity_key_detail:
       "{{email}} kimlik anahtarı: önceden {{prior}}, şimdi {{current}}.",
+    key_trust_unconfirmed_title: "Şifreleme anahtarı doğrulanmadı",
+    key_trust_unconfirmed_message:
+      "Bu cihaz, {{recipients}} için şifreleme anahtarını doğrulamadı. Devam etmeden önce parmak izini bu kişiyle başka bir yoldan karşılaştırın.",
+    key_trust_unconfirmed_detail:
+      "{{email}} için geçerli parmak izi: {{current}}.",
+    key_trust_unconfirmed_confirm: "Anahtara güven",
     post_quantum_downgrade_title:
       "Beklenen post-kuantum anahtarları olmadan gönderilsin mi?",
     post_quantum_downgrade_message:
@@ -11768,6 +11777,8 @@ export const tr = {
       "İleti parolası çok zayıf, bu yüzden ileti gönderilmedi. En az 12 karakter kullanın ve bir rakam, bir sembol ya da büyük ve küçük harfler ekleyin.",
     recipient_key_untrusted:
       "Bir alıcının şifreleme anahtarı değişti, bu yüzden ileti gönderilmedi. Göndermek için değişikliği bu kişiyle başka bir yoldan doğrulayın, ardından Yeni anahtara güven seçeneğini belirleyin.",
+    recipient_key_unconfirmed:
+      "Bu cihaz bir alıcının şifreleme anahtarını doğrulamadığı için mesaj gönderilmedi. Göndermek için yeniden deneyin, parmak izini bu kişiyle başka bir yoldan karşılaştırın ve ardından Anahtara güven seçeneğini belirleyin.",
     recipient_handshake_weaker:
       "Bir alıcının şifreleme anahtarları artık eskisinden daha az koruma sağlıyor, bu yüzden ileti gönderilmedi. Bu kişiden Aster'ı açmasını veya uygulamasını güncellemesini isteyin, ardından tekrar deneyin.",
     sent_copy_keys_missing:
@@ -12367,6 +12378,8 @@ export const tr = {
     access_unavailable: "Bu ortak posta kutusu artık kullanılamıyor",
     member_key_untrusted:
       "Bir üyenin şifreleme anahtarı değişti veya doğrulanamadı, bu nedenle erişimi güncellenmedi. Devam etmek için yeni anahtarı bu kişiyle başka bir yoldan doğrulayın, onunla bir konuşmada Yeni anahtara güven seçeneğini belirleyin ve yeniden deneyin.",
+    member_key_unconfirmed:
+      "Bu cihaz bir üyenin şifreleme anahtarını doğrulamadığı için üyenin erişimi güncellenmedi. Devam etmek için yeniden deneyin, parmak izini bu kişiyle başka bir yoldan karşılaştırın ve ardından Anahtara güven seçeneğini belirleyin.",
     unknown_member_access:
       "Aile planınızın etkin üyesi olmayan biri bu posta kutusuna erişebiliyor, bu nedenle anahtarları yenilenmedi. Aster destek ekibiyle iletişime geçin.",
   },

@@ -2066,10 +2066,19 @@ export const de = {
     key_trust_missing_unreadable_detail:
       "{{email}}: Der gespeicherte Schlüssel kann nicht gelesen werden.",
     key_trust_missing_confirm: "Ohne Verschlüsselung senden",
+    key_trust_external_title: "Ohne Ende-zu-Ende-Verschlüsselung senden?",
+    key_trust_external_message:
+      "Auf diesem Gerät ist für {{recipients}} ein Eintrag zur Ende-zu-Ende-Verschlüsselung gespeichert, aber der Server meldet jetzt eine Adresse außerhalb von Aster. Wenn Sie fortfahren, wird diese Nachricht ohne Ende-zu-Ende-Verschlüsselung gesendet und der Server kann sie lesen. Klären Sie das über einen anderen Kanal mit der Empfängerin oder dem Empfänger, bevor Sie senden.",
     key_trust_account_key_detail:
       "{{email}} Kontoschlüssel: vorher {{prior}}, jetzt {{current}}.",
     key_trust_identity_key_detail:
       "{{email}} Identitätsschlüssel: vorher {{prior}}, jetzt {{current}}.",
+    key_trust_unconfirmed_title: "Verschlüsselungsschlüssel nicht bestätigt",
+    key_trust_unconfirmed_message:
+      "Dieses Gerät hat den Verschlüsselungsschlüssel für {{recipients}} nicht bestätigt. Vergleichen Sie den Fingerabdruck auf anderem Weg mit der Person, bevor Sie fortfahren.",
+    key_trust_unconfirmed_detail:
+      "Aktueller Fingerabdruck für {{email}}: {{current}}.",
+    key_trust_unconfirmed_confirm: "Schlüssel vertrauen",
     post_quantum_downgrade_title:
       "Ohne die erwarteten post-quantensicheren Schlüssel senden?",
     post_quantum_downgrade_message:
@@ -12001,6 +12010,8 @@ export const de = {
       "Das Nachrichtenpasswort ist zu schwach, daher wurde die Nachricht nicht gesendet. Verwenden Sie mindestens 12 Zeichen mit einer Zahl, einem Sonderzeichen oder Groß- und Kleinbuchstaben.",
     recipient_key_untrusted:
       "Der Verschlüsselungsschlüssel eines Empfängers hat sich geändert, daher wurde die Nachricht nicht gesendet. Bestätigen Sie die Änderung auf anderem Weg und wählen Sie dann „Neuem Schlüssel vertrauen“.",
+    recipient_key_unconfirmed:
+      "Dieses Gerät hat den Verschlüsselungsschlüssel eines Empfängers nicht bestätigt, daher wurde die Nachricht nicht gesendet. Um sie zu senden, versuchen Sie es erneut, vergleichen Sie den Fingerabdruck auf anderem Weg mit der Person und wählen Sie dann „Schlüssel vertrauen“.",
     recipient_handshake_weaker:
       "Die Verschlüsselungsschlüssel eines Empfängers bieten jetzt weniger Schutz als zuvor, daher wurde die Nachricht nicht gesendet. Bitten Sie die Person, Aster zu öffnen oder ihre App zu aktualisieren, und versuchen Sie es dann erneut.",
     sent_copy_keys_missing:
@@ -12662,6 +12673,8 @@ export const de = {
     access_unavailable: "Dieses geteilte Postfach ist nicht mehr verfügbar",
     member_key_untrusted:
       "Der Verschlüsselungsschlüssel eines Mitglieds hat sich geändert oder konnte nicht geprüft werden, daher wurde sein Zugriff nicht aktualisiert. Bestätigen Sie den neuen Schlüssel auf anderem Weg, wählen Sie in einer Unterhaltung mit dem Mitglied Neuem Schlüssel vertrauen und versuchen Sie es dann erneut.",
+    member_key_unconfirmed:
+      "Dieses Gerät hat den Verschlüsselungsschlüssel eines Mitglieds nicht bestätigt, daher wurde der Zugriff nicht aktualisiert. Um fortzufahren, versuchen Sie es erneut, vergleichen Sie den Fingerabdruck auf anderem Weg mit der Person und wählen Sie dann „Schlüssel vertrauen“.",
     unknown_member_access:
       "Jemand, der kein aktives Mitglied Ihres Familientarifs ist, hat Zugriff auf dieses Postfach, daher wurden die Schlüssel nicht erneuert. Wenden Sie sich an den Aster-Support.",
   },
