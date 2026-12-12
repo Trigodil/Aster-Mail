@@ -466,11 +466,7 @@ export class ApiClient {
       return "denied";
     }
 
-    for (
-      let attempt = 0;
-      attempt < REFRESH_RECOVERY_ATTEMPTS;
-      attempt += 1
-    ) {
+    for (let attempt = 0; attempt < REFRESH_RECOVERY_ATTEMPTS; attempt += 1) {
       if (attempt > 0) {
         await this.delay(REFRESH_RECOVERY_BACKOFF_MS * attempt);
       }
@@ -660,6 +656,12 @@ export class ApiClient {
     } finally {
       clearTimeout(timer);
     }
+  }
+
+  async wait_until_requests_flow(): Promise<void> {
+    const hold = this.request_hold;
+
+    if (hold) await this.wait_for_request_hold(hold.settled);
   }
 
   private release_request_hold(): void {
@@ -2104,6 +2106,7 @@ export class ApiClient {
       skip_upgrade_prompt = false,
       folder_unlock_token,
       request_priority,
+      silent_statuses,
       ...options
     } = config;
 
@@ -2137,8 +2140,9 @@ export class ApiClient {
       headers[EXPECTED_USER_HEADER] = this.expected_user_id;
     }
 
-    const request_credentials: RequestCredentials =
-      tab_shares_session_cookies() ? "include" : "omit";
+    const request_credentials: RequestCredentials = tab_shares_session_cookies()
+      ? "include"
+      : "omit";
     let renewed_before_send = false;
 
     const method = options.method || "GET";
@@ -2686,6 +2690,10 @@ export class ApiClient {
           ) {
             await this.delay(retry_delay * (attempt + 1));
             continue;
+          }
+
+          if (silent_statuses?.includes(response.status)) {
+            return last_error;
           }
 
           const reported_feature = feature_of_endpoint(endpoint);

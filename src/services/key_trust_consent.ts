@@ -24,18 +24,28 @@ import {
   is_internal_email,
   type ExternalKeyInfo,
 } from "./api/keys";
-import { is_internal_recipient } from "./recipient_classification";
+import {
+  classify_recipients,
+  held_recipients,
+  is_internal_recipient,
+} from "./recipient_classification";
+import { canonical_address_form } from "./crypto/address_identity_entry";
+import {
+  accept_external_route,
+  is_external_route_accepted,
+} from "./crypto/hosted_contact_route";
 import {
   accept_missing_recipient_key,
   check_owner_key_pin,
   find_saved_recipient_key,
+  lookup_owner_key_pin,
   lookup_saved_key,
   owner_key_fingerprint,
   replace_owner_key_pin,
   restore_missing_key_check,
 } from "./crypto/ratchet_identity_pin";
 import {
-  base64_to_hex,
+  RecipientKeysChangedError,
   describe_recipient_identity_change,
   trust_recipient_identity,
   type RecipientKeyFingerprint,
@@ -53,7 +63,9 @@ export interface KeyFingerprintChange {
   observed_at: string;
   unreadable?: boolean;
   missing?: boolean;
+  now_external?: boolean;
   own?: boolean;
+  unconfirmed?: boolean;
   fingerprints?: RecipientKeyFingerprint[];
   keys?: RecipientKeySnapshot;
 }
@@ -85,6 +97,14 @@ interface KeyTrustReview {
   keys: ExternalKeyInfo[];
 }
 
+async function saved_key_is_late(email: string): Promise<boolean> {
+  const saved =
+    (await lookup_owner_key_pin(email)) ??
+    (await lookup_owner_key_pin(canonical_address_form(email)));
+
+  return saved !== null && saved !== "unreadable" && Boolean(saved.late);
+}
+
 async function local_pin_change(
   key_info: ExternalKeyInfo,
 ): Promise<KeyFingerprintChange | null> {
@@ -107,16 +127,19 @@ async function local_pin_change(
     return { ...observed, prior_fingerprint: "", unreadable: true };
   }
 
-  if (pinned.owner && !pinned.conflict && pinned.fingerprint === current) {
-    return null;
+  if (!pinned.owner) {
+    return { ...observed, prior_fingerprint: "", unconfirmed: true };
+  }
+
+  if (!pinned.conflict && pinned.fingerprint === current) {
+    return (await saved_key_is_late(email))
+      ? { ...observed, prior_fingerprint: "", unconfirmed: true }
+      : null;
   }
 
   return {
     ...observed,
-    prior_fingerprint: (pinned.owner
-      ? pinned.fingerprint
-      : base64_to_hex(pinned.fingerprint)
-    ).toUpperCase(),
+    prior_fingerprint: pinned.fingerprint.toUpperCase(),
   };
 }
 
@@ -150,6 +173,9 @@ async function missing_key_change(
   const saved = await find_saved_recipient_key(email);
 
   if (!saved || saved.accepted_missing) return null;
+  if (saved.unreadable && (await is_external_route_accepted(email))) {
+    return null;
+  }
 
   return {
     email,
@@ -315,6 +341,48 @@ export async function ensure_external_key_trust(
   }
 }
 
+function external_route_change(email: string): KeyFingerprintChange {
+  return {
+    email,
+    prior_fingerprint: "",
+    new_fingerprint: "",
+    source: "",
+    observed_at: new Date().toISOString(),
+    now_external: true,
+  };
+}
+
+async function accept_external_routes(
+  held: string[],
+  recipients: string[],
+): Promise<void> {
+  try {
+    for (const email of held) await accept_external_route(email);
+
+    await classify_recipients(recipients, { require_resolved: true });
+
+    for (const email of held) await accept_missing_recipient_key(email);
+  } catch {
+    throw new KeyTrustCheckError();
+  }
+}
+
+export async function settle_recipient_routes(
+  recipients: string[],
+): Promise<boolean> {
+  await classify_recipients(recipients, { require_resolved: true });
+
+  const held = held_recipients(recipients);
+
+  if (held.length === 0) return true;
+  if (!prompt_handler) return false;
+  if (!(await prompt_handler(held.map(external_route_change)))) return false;
+
+  await accept_external_routes(held, recipients);
+
+  return true;
+}
+
 export type InternalKeyTrustResult = "trusted" | "declined" | "unavailable";
 
 async function internal_key_change(
@@ -378,6 +446,56 @@ export async function confirm_internal_key_trust(
   try {
     for (const change of changes) {
       await trust_recipient_identity(change.email, change.keys);
+    }
+  } catch {
+    throw new KeyTrustCheckError();
+  }
+
+  return "trusted";
+}
+
+async function unconfirmed_key_change(
+  email: string,
+): Promise<KeyFingerprintChange> {
+  const change = await internal_key_change(email, false, false);
+
+  if (!change.keys?.owner_public_key) throw new KeyTrustCheckError();
+
+  return change.prior_fingerprint ? change : { ...change, unconfirmed: true };
+}
+
+async function accept_shown_keys(
+  changes: KeyFingerprintChange[],
+): Promise<string[]> {
+  const served_differently: string[] = [];
+
+  for (const change of changes) {
+    try {
+      await trust_recipient_identity(change.email, change.keys);
+    } catch (error) {
+      if (!(error instanceof RecipientKeysChangedError)) throw error;
+
+      served_differently.push(change.email);
+    }
+  }
+
+  return served_differently;
+}
+
+export async function confirm_unconfirmed_keys(
+  addresses: string[],
+): Promise<InternalKeyTrustResult> {
+  let pending = addresses;
+
+  try {
+    while (pending.length > 0) {
+      if (!prompt_handler) return "unavailable";
+
+      const changes = await Promise.all(pending.map(unconfirmed_key_change));
+
+      if (!(await prompt_handler(changes))) return "declined";
+
+      pending = await accept_shown_keys(changes);
     }
   } catch {
     throw new KeyTrustCheckError();

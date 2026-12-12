@@ -1993,10 +1993,18 @@ export const zh_CN = {
     key_trust_missing_detail: "{{email}}：之前为 {{prior}}。",
     key_trust_missing_unreadable_detail: "{{email}}：无法读取已保存的密钥。",
     key_trust_missing_confirm: "不加密发送",
+    key_trust_external_title: "不使用端到端加密发送？",
+    key_trust_external_message:
+      "此设备上有 {{recipients}} 的端到端加密记录，但服务器现在报告该地址不属于 Aster。如果继续，此邮件将在没有端到端加密的情况下发送，服务器可以读取其内容。发送前请通过其他渠道与收件人确认。",
     key_trust_account_key_detail:
       "{{email}} 账户密钥：之前为 {{prior}}，现在为 {{current}}。",
     key_trust_identity_key_detail:
       "{{email}} 身份密钥：之前为 {{prior}}，现在为 {{current}}。",
+    key_trust_unconfirmed_title: "加密密钥未确认",
+    key_trust_unconfirmed_message:
+      "此设备尚未确认 {{recipients}} 的加密密钥。继续之前，请通过其他方式与对方核对指纹。",
+    key_trust_unconfirmed_detail: "{{email}} 的当前指纹：{{current}}。",
+    key_trust_unconfirmed_confirm: "信任密钥",
     post_quantum_downgrade_title: "要在缺少预期的后量子密钥的情况下发送吗？",
     post_quantum_downgrade_message:
       "{{recipients}} 已发布后量子密钥，但本次发送获取到的密钥包中没有任何后量子密钥。这可能是服务器故障，也可能是密钥查询遭到篡改。若要保留后量子保护，请取消并稍后重试。",
@@ -10634,6 +10642,8 @@ export const zh_CN = {
       "邮件密码太弱，因此未发送邮件。请使用至少 12 个字符，并包含数字、符号或大小写字母。",
     recipient_key_untrusted:
       "某位收件人的加密密钥已更改，因此未发送邮件。要发送，请通过其他方式与对方确认此更改，然后选择“信任新密钥”。",
+    recipient_key_unconfirmed:
+      "此设备尚未确认收件人的加密密钥，因此邮件未发送。要发送邮件，请重试，通过其他方式与对方核对指纹，然后选择“信任密钥”。",
     recipient_handshake_weaker:
       "某位收件人的加密密钥现在提供的保护比以前弱，因此未发送邮件。请对方打开 Aster 或更新应用，然后重试。",
     sent_copy_keys_missing:
@@ -11178,6 +11188,8 @@ export const zh_CN = {
     access_unavailable: "此共享邮箱已不可用",
     member_key_untrusted:
       "某位成员的加密密钥已更改或无法检查，因此未更新其访问权限。要继续，请通过其他方式与该成员确认新密钥，在与其的对话中选择“信任新密钥”，然后重试。",
+    member_key_unconfirmed:
+      "此设备尚未确认成员的加密密钥，因此其访问权限未更新。要继续，请重试，通过其他方式与对方核对指纹，然后选择“信任密钥”。",
     unknown_member_access:
       "有不属于你家庭方案活跃成员的人可以访问此邮箱，因此未更新其密钥。请联系 Aster 支持。",
   },

@@ -121,15 +121,15 @@ import {
   same_published_bundle,
   settle_rejected_bundle,
   started_without_one_time_prekey,
-  verified_handshake_ceiling,
+  send_handshake_minimum,
   remembered_x3dh_from_bundle,
   enforce_started_handshake_floor,
   strip_account_binding,
 } from "./handshake_keys/send_binding";
 import { start_with_fresh_bundle_once } from "./one_time_prekey_watch";
 import {
+  commit_bundle_owner_pin,
   commit_owner_pin_on_reuse,
-  commit_verified_owner_pin,
 } from "./ratchet_owner_pin_reuse";
 import {
   RatchetLookupUnavailableError,
@@ -820,14 +820,13 @@ async function encrypt_for_ratchet_recipient_unlocked(
         throw new KeyPinUnavailableError(bundle_peer);
       }
 
-      if (bundle_verification.verdict === "verified") {
-        await commit_verified_owner_pin(
-          bundle_peer,
-          bundle_verification.owner_public_key,
-          bundle.kem_identity_key,
-          recipient_email,
-        );
-      }
+      await commit_bundle_owner_pin(
+        bundle_peer,
+        bundle_verification,
+        bundle.kem_identity_key,
+        recipient_email,
+        identity_pin_status === "first",
+      );
 
       let started: StartedSenderSession;
 
@@ -837,9 +836,9 @@ async function encrypt_for_ratchet_recipient_unlocked(
         throw await pin_read_failure(bundle_peer);
       }
 
-      const remembered_version = verified_handshake_ceiling(
+      const remembered_version = send_handshake_minimum(
         bundle_peer,
-        pinned_floor.x3dh_version,
+        pinned_floor,
         bundle,
         covers_pq,
       );

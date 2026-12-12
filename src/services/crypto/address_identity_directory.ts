@@ -36,10 +36,7 @@ import {
 } from "./address_entry_owner_binding";
 import { normalize_identity_address } from "./address_sender_identity";
 import { base64_to_array, compute_hash } from "./key_manager_core";
-import {
-  is_address_identity_mode_enabled,
-  is_remembered_handshake_floor_enforced,
-} from "./crypto_enforcement_policy";
+import { is_address_identity_mode_enabled } from "./crypto_enforcement_policy";
 import {
   lookup_identity_pin_record,
   type OwnerKeyPinStatus,
@@ -48,6 +45,7 @@ import {
   fetch_prekey_bundle,
   fetch_ratchet_identity,
 } from "./ratchet_prekey_bundle";
+import { settle_own_report } from "./handshake_keys/own_version_report";
 import { invalidate_sender_lookups } from "./sender_lookup_cache";
 import { type PrekeyBundle } from "./x3dh";
 
@@ -462,10 +460,6 @@ async function classify_scoped_entry(
 
   if (owner_pin === "ok") return verdict("entry");
 
-  if (bound && !is_remembered_handshake_floor_enforced()) {
-    return verdict("entry");
-  }
-
   return { trust: pin.address_rooted ? "replaced" : "account" };
 }
 
@@ -532,11 +526,13 @@ export function resolve_recipient_identity(
   );
 }
 
-export function resolve_recipient_bundle(
+export async function resolve_recipient_bundle(
   username: string,
   email: string | undefined,
   session_identity?: string,
 ): Promise<ResolvedDirectoryEntry<PrekeyBundle> | null> {
+  await settle_own_report();
+
   return resolve_directory_entry(
     username,
     email,
